@@ -9,7 +9,11 @@
     system = "x86_64-linux";
   };
 
-  flake.nixosModules.herculusModules = {pkgs, ...}: {
+  flake.nixosModules.herculusModules = {
+    pkgs,
+    config,
+    ...
+  }: {
     imports = with self.nixosModules; [
       inputs.sops-nix.nixosModules.sops
       herculusHardware
@@ -38,6 +42,8 @@
     };
     boot.loader.efi.canTouchEfiVariables = true;
 
+    # GeForce MX230 is not supported by drivers newer than the 580 branch
+    hardware.nvidia.package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
     hardware.nvidia.open = false;
     hardware.nvidia.modesetting.enable = true;
     hardware.nvidia-container-toolkit.enable = false;
